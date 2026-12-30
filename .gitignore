@@ -1,0 +1,28 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+*.egg-info/
+dist/
+build/
+.idea/
+.vscode/
+
+# Large or machine-local artifacts (regenerate via scripts)
+mlruns/
+mlflow.db
+.mlflow/
+
+# Downloaded cluster CLIs (install to /usr/local/bin; do not commit)
+minikube-linux-amd64
+kind-linux-amd64
+/kubectl
+/kind
+/minikube
+.sync_remote/
+.sync_heart/
+.env

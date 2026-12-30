@@ -1,0 +1,15 @@
+.venv
+venv
+.git
+.gitignore
+mlruns
+notebooks
+tests
+.github
+__pycache__
+.pytest_cache
+.ruff_cache
+*.md
+data/raw
+screenshots
+report

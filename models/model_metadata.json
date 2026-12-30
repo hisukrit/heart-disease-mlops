@@ -1,0 +1,14 @@
+{
+  "selected_model": "logistic_regression",
+  "cv_roc_auc_mean": 0.903,
+  "candidates": [
+    {
+      "model": "logistic_regression",
+      "cv_roc_auc_mean": 0.903
+    },
+    {
+      "model": "random_forest",
+      "cv_roc_auc_mean": 0.902
+    }
+  ]
+}

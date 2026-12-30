@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build-test-train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ruff lint
+        run: ruff check src api tests scripts
+
+      - name: Unit tests
+        run: pytest tests/ -v --tb=short
+
+      - name: Download data and train models
+        env:
+          CI: "true"
+          MLFLOW_TRACKING_URI: sqlite:///${{ github.workspace }}/mlflow.db
+        run: |
+          python scripts/download_data.py
+          python -m src.train
+
+      - name: Build Docker image
+        run: docker build -t heart-disease-api:ci .
+
+      - name: Smoke test Docker API
+        run: |
+          set -e
+          docker run -d --name heart-api-ci -p 18080:8080 heart-disease-api:ci
+          trap 'docker rm -f heart-api-ci' EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:18080/health && break
+            sleep 2
+          done
+          curl -sf http://localhost:18080/health
+          curl -sf -X POST http://localhost:18080/predict \
+            -H "Content-Type: application/json" \
+            -d '{"features":{"age":57,"sex":1,"cp":2,"trestbps":140,"chol":240,"fbs":0,"restecg":0,"thalach":150,"exang":0,"oldpeak":1.2,"slope":2,"ca":0,"thal":3}}'
+
+      - name: Upload ML artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ml-pipeline-artifacts
+          path: |
+            models/
+            mlflow.db
+            mlruns/
+            data/processed/heart_clean.csv
